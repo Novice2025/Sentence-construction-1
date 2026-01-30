@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>NEXTATION – Building Sentences (Subject · Verb · Object)</title>
+  <style>
+    :root {
+      /* NEXTATION WEBSITE — COLOUR SYSTEM */
+      --bg-main: #02030b;
+      --bg-gradient: radial-gradient(circle at top, #1c1f3b 0%, #050716 45%, #02030b 100%);
+      /* Surfaces / Cards */
+      --card-bg: rgba(15, 18, 40, 0.92);
+      --card-soft-bg: rgba(18, 21, 50, 0.88);
+      /* Neon accents */
+      --accent-cyan: #4ef2ff;
+      --accent-pink: #ff2f92;
+      --accent-green: #4dff9b;
+      --accent-yello: #ffe25f;
+      --accent-purple: #aa5dff;
+      /* Text and borders */
+      --muted: rgba(255,255,255,0.65);
+      --border-glow: rgba(120,120,255,0.45);
+      /* Shadows */
+      --shadow-strong: 0 0 36px rgba(130,80,255,0.6);
+      --shadow-soft: 0 0 20px rgba(0,0,0,0.65);
+      /* Radii and transitions */
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 10px;
+      --transition-fast: 0.18s ease-out;
+      --transition-med: 0.28s ease-out;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background:var(--bg-gradient);
+      color:#fff;
+      min-height:100vh;
+      padding:24px;
+      display:flex;
+      justify-content:center;
+    }
+    .app{max-width:1100px;width:100%;}
+
+    /* HEADER */
+    .neon-header{
+      position:relative;
+      padding:18px 22px 14px;
+      border-radius:var(--radius-lg);
+      background:rgba(3,5,20,0.9);
+      box-shadow:var(--shadow-soft);
+      border:1px solid var(--border-glow);
+      margin-bottom:20px;
+      overflow:hidden;
+    }
+    .neon-header::before{
+      content:"";
+      position:absolute;
+      inset:-1px;
+      background:linear-gradient(90deg,#00f5ff,#ff2f92,#ffe25f,#4dff9b);
+      opacity:0.5;
+      mix-blend-mode:screen;
+      pointer-events:none;
+      z-index:-1;
+    }
+    .header-main{
+      display:flex;
+      align-items:center;
+      gap:18px;
+    }
+    .teacher-orb{
+      width:64px;
+      height:64px;
+      border-radius:50%;
+      background:radial-gradient(circle,#ffffff 0%,#00fff0 35%,#ff2f92 70%,#02030b 100%);
+      box-shadow:0 0 24px rgba(0,255,255,0.7),0 0 32px rgba(255,0,160,0.55);
+      flex-shrink:0;
+    }
+    .brand-title{
+      font-size:1.4rem;
+      background:linear-gradient(90deg,#4ef2ff,#ff2f92);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+      font-weight:700;
+      letter-spacing:0.06em;
+      text-transform:uppercase;
+    }
+    .brand-sub{
+      color:var(--muted);
+      font-size:0.9rem;
+      margin-top:2px;
+    }
+    .lesson-title{
+      margin-top:10px;
+      font-size:1.25rem;
+      color:var(--accent-cyan);
+      text-shadow:0 0 12px rgba(78,242,255,0.5);
+    }
+    .controls-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:10px;
+      font-size:0.9rem;
+    }
+    .small-btn{
+      padding:6px 12px;
+      border-radius:999px;
+      border:1px dashed rgba(255,255,255,0.35);
+      background:transparent;
+      color:#fff;
+      cursor:pointer;
+      font-size:0.8rem;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      transition:transform var(--transition-fast),box-shadow var(--transition-fast),border-color var(--transition-fast),background var(--transition-fast);
+    }
+    .small-btn:hover{
+      transform:scale(1.03);
+      border-color:var(--accent-cyan);
+      box-shadow:0 0 16px rgba(78,242,255,0.5);
+      background:rgba(4,10,40,0.9);
+    }
+
+    /* TABS */
+    .tabs{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin:18px 0 16px;
+    }
+    .tab{
+      position:relative;
+      padding:9px 14px;
+      border-radius:var(--radius-md);
+      background:radial-gradient(circle at top,rgba(255,255,255,0.09),rgba(7,10,28,0.96));
+      border:1px solid rgba(130,140,200,0.4);
+      color:#fff;
+      font-size:0.9rem;
+      cursor:pointer;
+      transition:all var(--transition-fast);
+    }
+    .tab span.icon{margin-right:6px;}
+    .tab:hover{
+      border-color:rgba(120,120,255,0.6);
+      box-shadow:0 0 20px rgba(120,120,255,0.35);
+    }
+    .tab.active{
+      background:radial-gradient(circle at top,rgba(255,255,255,0.15),rgba(21,13,51,0.98));
+      border-color:rgba(103,255,196,0.9);
+      box-shadow:0 0 24px rgba(79,255,204,0.55);
+    }
+    .tab.completed::after{
+      content:"✓";
+      position:absolute;
+      top:-6px;
+      right:-6px;
+      width:18px;
+      height:18px;
+      border-radius:50%;
+      background:var(--accent-green);
+      color:#02030b;
+      font-size:0.7rem;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 0 10px rgba(77,255,179,0.9);
+    }
+
+    /* CARD */
+    .card{
+      position:relative;
+      border-radius:var(--radius-lg);
+      background:linear-gradient(135deg, rgba(13,16,40,0.98), rgba(6,8,26,0.98));
+      padding:20px 22px 22px;
+      border:1px solid rgba(120,120,255,0.32);
+      box-shadow:var(--shadow-soft);
+      overflow:hidden;
+      min-height:260px;
+    }
+    .card::before{
+      content:"";
+      position:absolute;
+      top:-40%;
+      left:-20%;
+      width:280px;
+      height:280px;
+      background:radial-gradient(circle at top left, rgba(87,57,255,0.35), transparent 58%);
+      pointer-events:none;
+    }
+    .card-inner{position:relative;z-index:1;}
+
+    h2.section-title{
+      font-size:1.1rem;
+      color:var(--accent-cyan);
+      margin-bottom:6px;
+    }
+    p.section-sub{
+      font-size:0.92rem;
+      color:var(--muted);
+      margin-bottom:12px;
+      line-height:1.45;
+    }
+    .pill-tag{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.18);
+      font-size:0.75rem;
+      color:var(--muted);
+      margin-right:6px;
+      margin-bottom:6px;
+    }
+    .pill-tag span.dot{
+      width:7px;
+      height:7px;
+      border-radius:50%;
+      background:var(--accent-cyan);
+    }
+
+    /* Visual sentence blocks */
+    .block-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin:10px 0 14px;
+    }
+    .block{
+      min-width:90px;
+      padding:8px 10px;
+      border-radius:var(--radius-md);
+      background:radial-gradient(circle at top, rgba(255,255,255,0.08), rgba(18,21,50,0.95));
+      border:1px solid rgba(120,120,255,0.45);
+      box-shadow:0 0 14px rgba(0,0,0,0.7);
+    }
+    .block-label{
+      font-size:0.7rem;
+      text-transform:uppercase;
+      letter-spacing:0.09em;
+      color:var(--muted);
+    }
+    .block-value{
+      font-size:1.02rem;
+      margin-top:2px;
+    }
+    .verb-s{
+      color:var(--accent-pink);
+      font-weight:700;
+    }
+    .example-en{
+      font-size:1rem;
+      margin:6px 0 2px;
+    }
+    .example-pt{
+      font-size:0.9rem;
+      color:var(--muted);
+      margin-bottom:8px;
+    }
+    .step-list{
+      margin:8px 0 10px 18px;
+      font-size:0.9rem;
+      color:var(--muted);
+    }
+    .step-list li{margin-bottom:4px;}
+    .error{
+      color:#ff8aa8;
+      font-size:0.9rem;
+      margin:4px 0;
+    }
+    .correct{
+      color:var(--accent-green);
+      font-size:0.94rem;
+      margin:4px 0;
+    }
+    .play-btn{
+      margin-top:6px;
+      padding:6px 12px;
+      font-size:0.86rem;
+      border-radius:999px;
+      border:none;
+      background:linear-gradient(135deg,var(--accent-pink),var(--accent-cyan));
+      color:#050618;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      box-shadow:0 0 16px rgba(255,47,146,0.65);
+      transition:transform var(--transition-fast),box-shadow var(--transition-fast);
+    }
+    .play-btn:hover{
+      transform:translateY(-1px) scale(1.02);
+      box-shadow:0 0 24px rgba(78,242,255,0.7);
+    }
+
+    /* PRACTICE AREA */
+    .practice-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+      gap:12px;
+      margin:12px 0;
+    }
+    .practice-select{
+      width:100%;
+      padding:6px 8px;
+      border-radius:var(--radius-sm);
+      border:1px solid rgba(255,255,255,0.25);
+      background:rgba(5,7,22,0.95);
+      color:#fff;
+      font-size:0.9rem;
+    }
+    .practice-input{
+      width:100%;
+      padding:8px 10px;
+      border-radius:var(--radius-sm);
+      border:1px solid rgba(255,255,255,0.35);
+      background:rgba(3,5,20,0.96);
+      color:#fff;
+      font-size:0.94rem;
+      margin-top:6px;
+    }
+    .primary-btn{
+      padding:8px 16px;
+      border-radius:999px;
+      border:none;
+      background:linear-gradient(135deg,var(--accent-pink),var(--accent-cyan));
+      color:#050618;
+      font-weight:600;
+      cursor:pointer;
+      font-size:0.92rem;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      margin-top:10px;
+      box-shadow:0 0 18px rgba(255,47,146,0.55);
+      transition:transform var(--transition-fast),box-shadow var(--transition-fast);
+    }
+    .primary-btn:hover{
+      transform:translateY(-1px) scale(1.02);
+      box-shadow:0 0 26px rgba(78,242,255,0.7);
+    }
+    .feedback{
+      margin-top:8px;
+      font-size:0.9rem;
+    }
+
+    /* FOOTER + NAV */
+    .footer-nav{
+      margin-top:14px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+    }
+    .secondary-btn{
+      padding:7px 14px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,0.35);
+      background:rgba(5,9,30,0.98);
+      color:#fff;
+      font-size:0.88rem;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      transition:all var(--transition-fast);
+    }
+    .secondary-btn:hover{
+      border-color:var(--accent-cyan);
+      box-shadow:0 0 16px rgba(78,242,255,0.45);
+      background:rgba(3,7,24,1);
+    }
+    .export-bar{
+      margin-top:10px;
+      font-size:0.82rem;
+      color:var(--muted);
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+    }
+    .footer-meta{
+      margin-top:10px;
+      font-size:0.78rem;
+      color:var(--muted);
+    }
+    .brand{
+      color:var(--accent-cyan);
+      font-weight:600;
+    }
+
+    @media print{
+      body{
+        background:#fff;
+        color:#000;
+        padding:0;
+      }
+      .neon-header,.tabs,.footer-nav,.export-bar{display:none!important;}
+      .card{
+        box-shadow:none;
+        border:1px solid #ccc;
+        background:#fff;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header class="neon-header">
+    <div class="header-main">
+      <div class="teacher-orb"></div>
+      <div>
+        <div class="brand-title">NEXTATION</div>
+        <div class="brand-sub">Sentence Blocks – S · V · O (ADHD‑friendly)</div>
+        <div class="lesson-title">He reads a book · They drink water · She likes pizza · We watch TV · I study English</div>
+      </div>
+    </div>
+    <div class="controls-row">
+      <button class="small-btn" onclick="window.print()">📄 Exportar em PDF</button>
+      <span style="font-size:0.8rem;color:var(--muted);">
+        Visual ADHD mode – 1 frase por aba. Respira, olha os blocos, repete.
+      </span>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="overview" onclick="showTab('overview')" aria-selected="true">
+      <span class="icon">🧠</span> Overview
+    </button>
+    <button class="tab" data-tab="he" onclick="showTab('he')">
+      <span class="icon">👦</span> He reads a book
+    </button>
+    <button class="tab" data-tab="they" onclick="showTab('they')">
+      <span class="icon">👥</span> They drink water
+    </button>
+    <button class="tab" data-tab="she" onclick="showTab('she')">
+      <span class="icon">👧</span> She likes pizza
+    </button>
+    <button class="tab" data-tab="we" onclick="showTab('we')">
+      <span class="icon">👨‍👩‍👧‍👦</span> We watch TV
+    </button>
+    <button class="tab" data-tab="i" onclick="showTab('i')">
+      <span class="icon">🧍‍♂️</span> I study English
+    </button>
+    <button class="tab" data-tab="practice" onclick="showTab('practice')">
+      <span class="icon">🖐️</span> Practice
+    </button>
+  </nav>
+
+  <main>
+    <section class="card">
+      <!-- OVERVIEW TAB -->
+      <div class="card-inner" id="tab-overview">
+        <h2 class="section-title">One rule, five sentences – once and for all</h2>
+        <p class="section-sub">
+          Vamos direto ao ponto, do jeito que o cérebro com TDAH precisa:
+        </p>
+        <ul class="step-list">
+          <li><strong>1.</strong> Toda frase aqui é: <strong>Subject → Verb → Object</strong>.</li>
+          <li><strong>2.</strong> Com <strong>he / she / it</strong> o verbo ganha <span class="verb-s">‑s</span>.</li>
+          <li><strong>3.</strong> Com <strong>I / you / we / they</strong> o verbo fica “normal”.</li>
+        </ul>
+
+        <p class="section-sub">
+          A ideia é: <strong>pegar na sua mão</strong> agora, treinar com 5 frases,
+          e você nunca mais travar nesse tipo de frase. Uma vez por todas. Resolvido. ✅
+        </p>
+
+        <p class="example-en"><strong>Our 5 base sentences:</strong></p>
+        <p class="example-en">1) He reads a book.</p>
+        <p class="example-en">2) They drink water.</p>
+        <p class="example-en">3) She likes pizza.</p>
+        <p class="example-en">4) We watch TV.</p>
+        <p class="example-en">5) I study English.</p>
+
+        <button class="play-btn" onclick="speak('He reads a book. They drink water. She likes pizza. We watch TV. I study English.')">
+          🔊 Listen to all
+        </button>
+      </div>
+
+      <!-- HE READS -->
+      <div class="card-inner" id="tab-he" style="display:none;">
+        <h2 class="section-title">Sentence 1 – He reads a book</h2>
+        <p class="section-sub">
+          Português: <em>Ele lê um livro.</em><br>
+          Em inglês você vê os blocos separados:
+        </p>
+
+        <div class="block-row">
+          <div class="block">
+            <span class="block-label">Subject</span>
+            <span class="block-value">He</span>
+          </div>
+          <div class="block">
+            <span class="block-label">Verb</span>
+            <span class="block-value">read<span class="verb-s">s</span></span>
+          </div>
+          <div class="block">
+            <span class="block-label">Object</span>
+            <span class="block-value">a book</span>
+          </div>
+        </div>
+
+        <p class="example-en"><strong>He reads a book.</strong></p>
+        <p class="example-pt">Ele lê um livro.</p>
+
+        <ul class="step-list">
+          <li><strong>Step 1:</strong> Subject “He” = Ele.</li>
+          <li><strong>Step 2:</strong> Verb “read” + <span class="verb-s">s</span> → reads (porque é “he”).</li>
+          <li><strong>Step 3:</strong> Object “a book”.</li>
+        </ul>
+
+        <p class="section-sub">
+          Importante para o brasileiro: em português você não vê um “s” extra em “lê”.  
+          Em inglês, <strong>esse “s” é obrigatório</strong> com he/she/it.
+        </p>
+        <p class="error">✗ He read a book. (falta o <span class="verb-s">s</span>)</p>
+        <p class="correct">✓ He reads a book.</p>
+
+        <button class="play-btn" onclick="speak('He reads a book.')">
+          🔊 Play – He reads a book
+        </button>
+      </div>
+
+      <!-- THEY DRINK -->
+      <div class="card-inner" id="tab-they" style="display:none;">
+        <h2 class="section-title">Sentence 2 – They drink water</h2>
+        <p class="section-sub">
+          Português: <em>Eles bebem água.</em>  
+          Agora o sujeito é “they” (eles/elas). Sem <span class="verb-s">s</span> no verbo.
+        </p>
+
+        <div class="block-row">
+          <div class="block">
+            <span class="block-label">Subject</span>
+            <span class="block-value">They</span>
+          </div>
+          <div class="block">
+            <span class="block-label">Verb</span>
+            <span class="block-value">drink</span>
+          </div>
+          <div class="block">
+            <span class="block-label">Object</span>
+            <span class="block-value">water</span>
+          </div>
+        </div>
+
+        <p class="example-en"><strong>They drink water.</strong></p>
+        <p class="example-pt">Eles bebem água.</p>
+
+        <ul class="step-list">
+          <li><strong>Step 1:</strong> Subject “They” = Eles.</li>
+          <li><strong>Step 2:</strong> Verb “drink” – sem <span class="verb-s">s</span> com “they”.</li>
+          <li><strong>Step 3:</strong> Object “water”.</li>
+        </ul>
+
+        <p class="section-sub">
+          Erro típico: colocar <span class="verb-s">s</span> porque no português tem “bebem”.
+        </p>
+        <p class="error">✗ They drinks water.</p>
+        <p class="correct">✓ They drink water.</p>
+
+        <button class="play-btn" onclick="speak('They drink water.')">
+          🔊 Play – They drink water
+        </button>
+      </div>
+
+      <!-- SHE LIKES -->
+      <div class="card-inner" id="tab-she" style="display:none;">
+        <h2 class="section-title">Sentence 3 – She likes pizza</h2>
+        <p class="section-sub">
+          Português: <em>Ela gosta de pizza.</em><br>
+          Em inglês, o verbo “like” ganha <span class="verb-s">s</span> com “she”.
+        </p>
+
+        <div class="block-row">
+          <div class="block">
+            <span class="block-label">Subject</span>
+            <span class="block-value">She</span>
+          </div>
+          <div class="block">
+            <span class="block-label">Verb</span>
+            <span class="block-value">like<span class="verb-s">s</span></span>
+          </div>
+          <div class="block">
+            <span class="block-label">Object</span>
+            <span class="block-value">pizza</span>
+          </div>
+        </div>
+
+        <p class="example-en"><strong>She likes pizza.</strong></p>
+        <p class="example-pt">Ela gosta de pizza.</p>
+
+        <ul class="step-list">
+          <li><strong>Step 1:</strong> Subject “She” = Ela.</li>
+          <li><strong>Step 2:</strong> Verb “like” + <span class="verb-s">s</span> → likes.</li>
+          <li><strong>Step 3:</strong> Object “pizza”.</li>
+        </ul>
+
+        <p class="error">✗ She like pizza.</p>
+        <p class="correct">✓ She likes pizza.</p>
+
+        <button class="play-btn" onclick="speak('She likes pizza.')">
+          🔊 Play – She likes pizza
+        </button>
+      </div>
+
+      <!-- WE WATCH -->
+      <div class="card-inner" id="tab-we" style="display:none;">
+        <h2 class="section-title">Sentence 4 – We watch TV</h2>
+        <p class="section-sub">
+          Português: <em>Nós assistimos TV.</em><br>
+          Em inglês: sem preposição “a”, sem “to”.
+        </p>
+
+        <div class="block-row">
+          <div class="block">
+            <span class="block-label">Subject</span>
+            <span class="block-value">We</span>
+          </div>
+          <div class="block">
+            <span class="block-label">Verb</span>
+            <span class="block-value">watch</span>
+          </div>
+          <div class="block">
+            <span class="block-label">Object</span>
+            <span class="block-value">TV</span>
+          </div>
+        </div>
+
+        <p class="example-en"><strong>We watch TV.</strong></p>
+        <p class="example-pt">Nós assistimos TV.</p>
+
+        <ul class="step-list">
+          <li><strong>Step 1:</strong> Subject “We” = Nós.</li>
+          <li><strong>Step 2:</strong> Verb “watch” – sem <span class="verb-s">s</span>.</li>
+          <li><strong>Step 3:</strong> Object “TV”.</li>
+        </ul>
+
+        <p class="error">✗ We watch to TV.</p>
+        <p class="correct">✓ We watch TV.</p>
+
+        <button class="play-btn" onclick="speak('We watch TV.')">
+          🔊 Play – We watch TV
+        </button>
+      </div>
+
+      <!-- I STUDY -->
+      <div class="card-inner" id="tab-i" style="display:none;">
+        <h2 class="section-title">Sentence 5 – I study English</h2>
+        <p class="section-sub">
+          Português: <em>Eu estudo inglês.</em>  
+          Essa é sua frase‑mantra como estudante.
+        </p>
+
+        <div class="block-row">
+          <div class="block">
+            <span class="block-label">Subject</span>
+            <span class="block-value">I</span>
+          </div>
+          <div class="block">
+            <span class="block-label">Verb</span>
+            <span class="block-value">study</span>
+          </div>
+          <div class="block">
+            <span class="block-label">Object</span>
+            <span class="block-value">English</span>
+          </div>
+        </div>
+
+        <p class="example-en"><strong>I study English.</strong></p>
+        <p class="example-pt">Eu estudo inglês.</p>
+
+        <ul class="step-list">
+          <li><strong>Step 1:</strong> Subject “I” = Eu.</li>
+          <li><strong>Step 2:</strong> Verb “study” – sem <span class="verb-s">s</span> com “I”.</li>
+          <li><strong>Step 3:</strong> Object “English”.</li>
+        </ul>
+
+        <p class="error">✗ I studies English.</p>
+        <p class="correct">✓ I study English.</p>
+
+        <button class="play-btn" onclick="speak('I study English.')">
+          🔊 Play – I study English
+        </button>
+
+        <p class="section-sub" style="margin-top:10px;">
+          Agora junte tudo e fale em sequência:
+        </p>
+        <p class="example-en">
+          He reads a book. They drink water. She likes pizza. We watch TV. I study English.
+        </p>
+        <button class="play-btn" onclick="speak('He reads a book. They drink water. She likes pizza. We watch TV. I study English.')">
+          🔊 Play – All sentences
+        </button>
+      </div>
+
+      <!-- PRACTICE TAB – PEGA NA MÃO -->
+      <div class="card-inner" id="tab-practice" style="display:none;">
+        <h2 class="section-title">Practice – Pega na mão, frase por frase</h2>
+        <p class="section-sub">
+          Agora é você que monta. Eu vou guiar tudo.  
+          Regra na cabeça: <strong>Subject → Verb → Object</strong>.  
+          Vamos fazer <strong>3 frases</strong> suas. Uma vez por todas. 💪
+        </p>
+
+        <div class="pill-tag">
+          <span class="dot"></span> Step 1 – Escolha o sujeito
+        </div>
+        <div class="pill-tag">
+          <span class="dot"></span> Step 2 – Escolha o verbo
+        </div>
+        <div class="pill-tag">
+          <span class="dot"></span> Step 3 – Escolha o objeto
+        </div>
+        <div class="pill-tag">
+          <span class="dot"></span> Step 4 – Escreva a frase completa
+        </div>
+
+        <div class="practice-grid">
+          <div>
+            <label for="p-subject" class="block-label">Subject (Quem?)</label>
+            <select id="p-subject" class="practice-select">
+              <option value="">-- choose --</option>
+              <option value="He">He</option>
+              <option value="She">She</option>
+              <option value="They">They</option>
+              <option value="We">We</option>
+              <option value="I">I</option>
+            </select>
+          </div>
+          <div>
+            <label for="p-verb" class="block-label">Verb (Ação)</label>
+            <select id="p-verb" class="practice-select">
+              <option value="">-- choose --</option>
+              <option value="read">read</option>
+              <option value="drink">drink</option>
+              <option value="like">like</option>
+              <option value="watch">watch</option>
+              <option value="study">study</option>
+            </select>
+          </div>
+          <div>
+            <label for="p-object" class="block-label">Object (O que?)</label>
+            <select id="p-object" class="practice-select">
+              <option value="">-- choose --</option>
+              <option value="a book">a book</option>
+              <option value="water">water</option>
+              <option value="pizza">pizza</option>
+              <option value="TV">TV</option>
+              <option value="English">English</option>
+            </select>
+          </div>
+        </div>
+
+        <p class="section-sub">
+          Agora copie isso para uma frase completa aqui embaixo.  
+          Dica visual: <strong>[Subject] + [Verb (com ou sem -s)] + [Object]</strong>
+        </p>
+        <input id="p-sentence" class="practice-input" placeholder="Ex.: She likes pizza.">
+
+        <button class="primary-btn" onclick="checkPractice()">
+          ✅ Check my sentence
+        </button>
+
+        <div id="p-feedback" class="feedback"></div>
+
+        <p class="section-sub" style="margin-top:12px;">
+          Dica final: repete <strong>em voz alta</strong> 3 vezes a sua frase quando der certo.  
+          O objetivo é o seu cérebro falar: “ok, entendi, é sempre assim”.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer-nav">
+    <button class="secondary-btn" onclick="prevTab()">⬅️ Back</button>
+    <button class="primary-btn" onclick="nextTab()">Next ➡️</button>
+  </div>
+
+  <div class="export-bar">
+    <span>📋 Copy to spreadsheet:</span>
+    <button class="small-btn" onclick="copyToSpreadsheet()">Copy lesson text</button>
+    <span>• 📄 PDF: use “Exportar em PDF” button above (browser print).</span>
+  </div>
+
+  <footer class="footer-meta">
+    Created for <span class="brand">NEXTATION</span> – estrutura na mão, TDAH em mente. É nosso. 🚀
+  </footer>
+</div>
+
+<script>
+  const tabOrder = ['overview','he','they','she','we','i','practice'];
+
+  function showTab(id){
+    document.querySelectorAll('.card-inner').forEach(el => el.style.display='none');
+    const target = document.getElementById('tab-'+id);
+    if(target) target.style.display='block';
+
+    document.querySelectorAll('.tab').forEach(t=>{
+      const isActive = t.dataset.tab === id;
+      t.classList.toggle('active', isActive);
+      if(isActive) t.classList.add('completed');
+      t.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+  }
+
+  function nextTab(){
+    const active = document.querySelector('.tab.active');
+    if(!active) return;
+    const idx = tabOrder.indexOf(active.dataset-tab || active.dataset.tab);
+  }
+</script>
+
+<script>
+  function nextTab(){
+    const active = document.querySelector('.tab.active');
+    if(!active) return;
+    const current = active.getAttribute('data-tab');
+    const idx = tabOrder.indexOf(current);
+    if(idx < tabOrder.length-1) showTab(tabOrder[idx+1]);
+  }
+
+  function prevTab(){
+    const active = document.querySelector('.tab.active');
+    if(!active) return;
+    const current = active.getAttribute('data-tab');
+    const idx = tabOrder.indexOf(current);
+    if(idx > 0) showTab(tabOrder[idx-1]);
+  }
+
+  function speak(text){
+    if(!('speechSynthesis' in window)){
+      alert('Your browser does not support SpeechSynthesis audio.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = 0.98;
+    u.pitch = 1.0;
+    window.speechSynthesis.speak(u);
+  }
+
+  function copyToSpreadsheet(){
+    const text = collectLessonText();
+    if(!navigator.clipboard){
+      alert('Your browser does not allow automatic copying. Please select and copy manually.');
+      return;
+    }
+    navigator.clipboard.writeText(text).then(()=>{
+      alert('Lesson content copied! Paste (Ctrl+V) into your spreadsheet.');
+    }).catch(()=>{
+      alert('Could not copy automatically. Please select and copy manually.');
+    });
+  }
+
+  function collectLessonText(){
+    const blocks = [];
+    document.querySelectorAll('.card-inner').forEach(inner=>{
+      const clone = inner.cloneNode(true);
+      clone.querySelectorAll('button').forEach(b=>b.remove());
+      clone.querySelectorAll('.pill-tag').forEach(p=>p.remove());
+      blocks.push(clone.innerText.trim());
+    });
+    return blocks.join('\n\n-----------------------------\n\n');
+  }
+
+  function applyVerbS(subject, verb){
+    // he/she/it -> verb with s
+    const lower = subject.toLowerCase();
+    if(lower === 'he' || lower === 'she' || lower === 'it'){
+      if(verb === 'have') return 'has';
+      if(verb.endsWith('y') && !/[aeiou]y
+$
+/.test(verb)){
+        return verb.slice(0,-1) + 'ies';
+      }
+      if(verb.endsWith('s') || verb.endsWith('sh') || verb.endsWith('ch') || verb.endsWith('x') || verb.endsWith('o')){
+        return verb + 'es';
+      }
+      return verb + 's';
+    }
+    return verb;
+  }
+
+  function normalize(str){
+    return str
+      .toLowerCase()
+      .replace(/’/g,"'")
+      .replace(/\s+/g,' ')
+      .trim();
+  }
+
+  function checkPractice(){
+    const subj = document.getElementById('p-subject').value;
+    const verb = document.getElementById('p-verb').value;
+    const obj  = document.getElementById('p-object').value;
+    const sentenceInput = document.getElementById('p-sentence').value;
+    const feedback = document.getElementById('p-feedback');
+
+    if(!subj || !verb || !obj){
+      feedback.textContent = 'First choose subject, verb and object. Primeiro escolhe tudo nos menus.';
+      feedback.style.color = '#ffe25f';
+      return;
+    }
+    if(!sentenceInput.trim()){
+      feedback.textContent = 'Now write your full sentence in the box. Agora escreve sua frase completa.';
+      feedback.style.color = '#ffe25f';
+      return;
+    }
+
+    const correctVerb = applyVerbS(subj, verb);
+    const target = `${subj} ${correctVerb} ${obj}.`;
+    const user = normalize(sentenceInput.replace(/\.+
+$
+/,'') + '.');
+    const normTarget = normalize(target);
+
+    if(user === normTarget){
+      feedback.textContent = `Perfect! "${target}" – estrutura certa. Subject → Verb → Object. Uma vez por todas ✅`;
+      feedback.style.color = '#4dff9b';
+    }else{
+      feedback.textContent = `Not yet. Think: ${target}  (check subject and verb: precisa de -s?).`;
+      feedback.style.color = '#ff8aa8';
+    }
+  }
+</script>
+</body>
+</html>
